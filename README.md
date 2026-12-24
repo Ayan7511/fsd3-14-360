@@ -53,71 +53,72 @@ RULES:
 | Editor  | VS Code (repo has `.vscode/settings.json`) | —         |
 | Browser | Chrome / Edge for testing HTTP servers     | —         |
 
-> **Windows note (this repo lives on Windows):** all commands below are PowerShell-compatible.
-> Use `;` not `&&` to chain commands.
+> **Cross-platform note:** PowerShell examples below use `;` to chain commands. On macOS/Linux (bash/zsh), use `/` path separators and `&&`. Servers support overriding their default port via the `PORT` environment variable (e.g., `PORT=5050 node lab4/app.js`).
 
 ### 0.4 Repository layout (source files only — `node_modules` omitted)
 
 ```
-Sem 3/
-├── .gitignore                  # ignores every lab's node_modules
-├── .vscode/settings.json       # live-server port + CodeGPT key
+fsd3-14-360/
+├── .gitignore                  # ignores node_modules, dist, logs, .DS_Store
+├── .vscode/settings.json       # live-server port configuration
 ├── lab5-home.png               # screenshot: lab5/public site
 ├── lab5-frontend-home.png      # screenshot: lab5/frontend site
 │
 ├── lab1/                       # Node fundamentals + event loop + events
 │   ├── EventLoop/
 │   │   ├── task1.js            # call stack, synchronous flow
-│   │   ├── task2.js            # timers, setImmediate, nextTick, async fs
-│   │   ├── task3.js            # the classic ordering quiz
+│   │   ├── task2.js            # timers, setImmediate, nextTick, async fs (exits cleanly)
+│   │   ├── task3.js            # event loop ordering quiz (incl. Promise microtask)
 │   │   └── stud.txt            # file produced by task2.js
 │   └── Fundamental/
 │       ├── index.js            # functions & arrow functions
 │       ├── eventEmitter.js     # on / once / off / emit / listenerCount
-│       └── order.js            # EventEmitter as a mini pub-sub architecture
+│       └── order.js            # EventEmitter pub-sub with payload validation
 │
 ├── lab2/                       # fs/promises CRUD + a full CLI cart app
-│   ├── index.js                # writeFile / readFile / appendFile
-│   ├── prg2.js                 # mkdir / rm directory management
-│   ├── CartProject.js          # 5-option readline shopping cart (JSON DB)
+│   ├── index.js                # reusable writeFile / readFile / appendFile helpers
+│   ├── prg2.js                 # safe directory removal (recursive + force)
+│   ├── CartProject.js          # 5-option readline shopping cart (JSON DB + validation)
 │   ├── product.json            # the "database"
 │   ├── notes.txt, stud.txt     # sample data files
-│   └── readme.md               # student's FS notes
+│   └── readme.md               # FS notes
 │
 ├── lab3/                       # raw http module: routing, status, JSON, streams, REST
-│   ├── prg1.js .. prg11.js     # 11 progressively harder servers
-│   ├── tempCodeRunnerFile.js    # server.on('request') variant
+│   ├── prg1.js .. prg11.js     # 11 progressively harder servers (PORT env supported)
+│   ├── tempCodeRunnerFile.js   # server.on('request') variant
 │   ├── data/products.json      # 10 phones (streamed as JSON)
 │   ├── data/chatgpt.txt        # plain-text stream demo
 │   ├── pages/airtag.html       # full "Find My" dashboard page (547 lines)
-│   ├── package.json            # type: module, nodemon
+│   ├── package.json            # type: module, main: prg11.js, nodemon
 │   └── readme.md               # HTTP notes
 │
 ├── lab4/                       # REST API over the http module (teams CRUD)
-│   ├── app.js                  # router + body parsing + JSON envelope
+│   ├── app.js                  # router + body parsing + JSON responses + error handling
 │   └── teams.js                # in-memory repository (module split)
 │
 ├── lab5/                       # Express.js
 │   ├── app.js                  # minimal Express routing, 404 handler
-│   ├── prg1.js                 # sendFile + express.static ("public")
-│   ├── prg2.js                 # express.static("frontend") + 404
+│   ├── prg1.js                 # sendFile + express.static ("public") + 404 handler
+│   ├── prg2.js                 # express.static("frontend") + 404 handler
 │   ├── public/                 # Northstar Studio site (served by prg1.js)
-│   ├── frontend/               # variant of the same site (served by prg2.js)
+│   ├── frontend/               # variant of the same site + site.js (served by prg2.js)
 │   └── readme.md               # Express setup notes
 │
 ├── lab6/                       # Express + JSON REST API
-│   ├── app.js                  # GET /api/products, GET /api/products/:id
+│   ├── app.js                  # GET /api/products, GET /api/products/:id (400/404 handling)
 │   └── data.js                 # 20 products (id, name, description, rating, price, image)
 │
-└── lab7/                       # React (Vite) + Tailwind + empty Express backend
-    ├── backend/                # package.json only (app.js is empty)
+└── lab7/                       # React (Vite) + Tailwind + Node HTTP backend
+    ├── backend/                # HTTP starter server (GET /, GET /api/health)
+    ├── React_Fundamentals/     # standalone React fundamentals Vite app
+    ├── React_Fundamentals.zip  # archived snapshot of React_Fundamentals
     └── frontend/
         ├── index.html          # <div id="root"> + /src/main.jsx
         ├── vite.config.js      # react() + tailwindcss() plugins
         ├── eslint.config.js
         └── src/
             ├── main.jsx        # createRoot + StrictMode
-            ├── App.jsx         # MyButton component
+            ├── App.jsx         # stateful counter + Book, Pen, Event, Fruit demos
             ├── index.css       # full glassmorphism card theme
             ├── components/     # Book.jsx, Event.jsx, Fruit.jsx, Pen.jsx
             └── data/           # Books.js, Pens.js
