@@ -1,12 +1,13 @@
-import React from 'react'
-
 const Pen = (props) => {
-    const{picUrl,company,price} = props.pen;
+  const { picUrl, company, name, price, quantity, rating } = props.pen;
   return (
     <div>
-        <img src = {picUrl} alt = {company}/>
-        <h3>{company}</h3>
-        <h4> Rs. {price}</h4>
+      <img src={picUrl} alt={name || company} />
+      <h2>{name}</h2>
+      <h3>{company}</h3>
+      <h4>Rs. {price}</h4>
+      <p>Quantity: {quantity}</p>
+      <p>⭐ {rating}</p>
     </div>
   );
 };
