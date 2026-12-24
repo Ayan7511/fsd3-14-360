@@ -3,7 +3,7 @@ import path from 'path'
 import {fileURLToPath} from "node:url";
 
 
-const PORT = 4444;
+const PORT = Number(process.env.PORT) || 4444;
 
 const app = express();
 
