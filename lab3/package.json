@@ -1,0 +1,17 @@
+{
+  "name": "lab-3",
+  "version": "1.0.0",
+  "description": "- Hyper Text Transfer Protocol\r - Html - Hyper Text Markup Language\r - CSS - Cascade Style Sheet\r - NPM - Node Package Manager",
+  "main": "App.js",
+  "scripts": {
+    "start": "node prg11.js",
+    "dev": "nodemon prg11.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
