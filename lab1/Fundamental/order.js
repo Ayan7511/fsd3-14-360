@@ -2,6 +2,11 @@ import { EventEmitter } from "node:events";
 
 class OrderSystem extends EventEmitter {
     placeOrder(order) {
+        if (!order || !order.id || !order.email || !Array.isArray(order.items) || order.items.length === 0) {
+            this.emit("error", new Error("Invalid order payload: id, email, and items are required"));
+            return;
+        }
+
         console.log(`Order received: #${order.id} for ${order.customerName}`);
         console.log("Saving order to database");
 
