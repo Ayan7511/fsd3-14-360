@@ -12,9 +12,6 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
-    "install": "^0.13.0",
-    "nodemon": "^3.1.14",
-    "to": "^0.2.9"
-  
+    "nodemon": "^3.1.14"
   }
 }
