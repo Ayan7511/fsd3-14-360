@@ -1,16 +1,15 @@
-import http from 'http'
-import { json } from 'stream/consumers';
+import http from "http";
 
-const server = http.createServer((req,res)=>{
-    res.writeHead(200,{"content-type":"application/json"});
+const server = http.createServer((req, res) => {
+    res.writeHead(200, { "content-type": "application/json" });
     const product = {
-        name:'Mobile',
+        name: "Mobile",
         price: 25000,
-        discout: "10%",
-        company: "Samsung"
+        discount: "10%",
+        company: "Samsung",
     };
-   res.end(JSON.stringify(product));
-})
+    res.end(JSON.stringify(product));
+});
 
-
-server.listen(3000,()=> console.log("Server running"));
+const PORT = Number(process.env.PORT) || 3000;
+server.listen(PORT, () => console.log(`Server running at port ${PORT}`));
