@@ -1,31 +1,42 @@
-
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
 const Products = () => {
-    const [products, setProducts] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
 
     const loadProducts = async () => {
-        try {
-            const res = await fetch("https://dummyjson.com/quotes");
-            const data = await res.json();
-
-            setProducts(data);
-            console.log(data);
-
-        } catch (error) {
-            console.log("Error:", error);
+      try {
+        setLoading(true);
+        setError(null);
+        const res = await fetch("https://dummyjson.com/products", {
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          throw new Error(`Request failed with status ${res.status}`);
         }
+        const data = await res.json();
+        setTotal(Number(data.total) || 0);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError(err.message);
+        }
+      } finally {
+        setLoading(false);
+      }
     };
 
-    useEffect(() => {
-        loadProducts();
-    }, []);
+    loadProducts();
+    return () => controller.abort();
+  }, []);
 
-    return (
-        <>
-            <h1>Total {products.total} Products Found</h1>
-        </>
-    );
+  if (loading) return <h1>Loading products...</h1>;
+  if (error) return <h1>Failed to load products: {error}</h1>;
+
+  return <h1>Total {total} Products Found</h1>;
 };
 
 export default Products;
