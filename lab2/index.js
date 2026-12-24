@@ -1,29 +1,39 @@
-import { writeFile , readFile , appendFile} from "fs/promises";
+import { writeFile, readFile, appendFile } from "fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-//await writeFile('stud.txt','Avish Bhati\nRoll No. : 356\nAdmission No. : 787');
-//console.log("File written");
-// const data = await readFile("stud.txt",'utf-8');
-// console.log(`file contents : ${data}`);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const resolveFile = (fname) => (path.isAbsolute(fname) ? fname : path.join(__dirname, fname));
 
-
-const addContent = async (fname, content) => {
-    await writeFile (fname,content);
-    console.log(`${content} written in ${fname}`);
-
+export const addContent = async (fname, content) => {
+    try {
+        const target = resolveFile(fname);
+        await writeFile(target, content, "utf-8");
+        console.log(`${content} written in ${fname}`);
+    } catch (error) {
+        console.error(`Failed to write ${fname}:`, error.message);
+    }
 };
 
-const readContent = async (fname) => {
-        const data = await readFile(fname,'utf-8');
-        return data;
+export const readContent = async (fname) => {
+    try {
+        return await readFile(resolveFile(fname), "utf-8");
+    } catch (error) {
+        console.error(`Failed to read ${fname}:`, error.message);
+        return "";
+    }
 };
 
-const appendData = async (fname,content) => {
-    await appendFile(fname,"\n"+ content);
-    console.log("data appended");
+export const appendData = async (fname, content) => {
+    try {
+        await appendFile(resolveFile(fname), `\n${content}`, "utf-8");
+        console.log("data appended");
+    } catch (error) {
+        console.error(`Failed to append to ${fname}:`, error.message);
+    }
 };
 
-// await addContent("notes.txt","FS is easy in JS");
-// console.log(await readContent("notes.txt"));
-
-await appendData('notes.txt',"It can add, read and update contents");
-console.log("Updated Content\n", await readContent("notes.txt"));
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+    console.log("Current Content\n", await readContent("notes.txt"));
+}

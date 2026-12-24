@@ -1,10 +1,13 @@
-import {mkdir, rm} from "fs/promises";
+import { rm } from "fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-// await mkdir('uploads');
-// await mkdir('uploads/images');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const targetDir = path.join(__dirname, "docs");
 
-// await mkdir("docs/resume/data" , {recursive: true});
-
-
-
-await rm('docs' , {recursive:true});
+try {
+    await rm(targetDir, { recursive: true, force: true });
+    console.log(`Cleaned up ${targetDir}`);
+} catch (error) {
+    console.error(`Failed to remove ${targetDir}:`, error.message);
+}
