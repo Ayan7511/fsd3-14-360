@@ -1,12 +1,11 @@
 import http from "http";
 
-const server = http.createServer((req,res)=>
-{
-    res.writeHead(201,{
-        'content-type':"text/html",
+const server = http.createServer((req, res) => {
+    res.writeHead(201, {
+        "content-type": "text/html",
     });
-    res.end("<h1>Welcome to Server");
+    res.end("<h1>Welcome to Server</h1>");
 });
 
-
-server.listen(3690, () => console.log("Server is running"));
+const PORT = Number(process.env.PORT) || 3690;
+server.listen(PORT, () => console.log(`Server is running at port ${PORT}`));

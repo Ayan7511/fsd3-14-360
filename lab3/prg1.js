@@ -1,27 +1,17 @@
 import http from "http";
 
-const server = http.createServer((req,res) => {
-    console.log('Welcomme to Node JS');
-    console.log(req.url);
-    console.log("Request Method");
+const server = http.createServer((req, res) => {
+    console.log("Welcome to Node JS");
+    console.log("URL:", req.url);
+    console.log("Method:", req.method);
+    console.log("Host:", req.headers.host);
+    console.log("Client:", req.socket.remoteAddress, req.socket.remotePort);
 
-    console.log(req.method);
-
-    console.log('Request Header');
-    console.log(req.headers);
-    console.log("Socket Info");
-    console.log(req.socket);
-
-    console.log(req.headers.host);
-    
+    res.writeHead(200, { "content-type": "text/plain" });
     res.end("hello ji");
-    
 });
 
-
-
-const PORT = 3690;
-server.listen(PORT,()=>{
-    console.log("Hi the server is running");
-    
-})
+const PORT = Number(process.env.PORT) || 3690;
+server.listen(PORT, () => {
+    console.log(`Server is running at port ${PORT}`);
+});
