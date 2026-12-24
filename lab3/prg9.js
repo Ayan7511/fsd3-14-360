@@ -1,27 +1,38 @@
-import { createReadStream } from 'fs';
-import http from 'http'
+import { createReadStream } from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const server = http.createServer((req,res)=>{
-    if(req.url == "/"){
-        res.setHeader("content-type","text/html");
-        res.statusCode = 200;
-    const stream = createReadStream('./pages/airtag.html',{encoding:"utf-8"});
-    stream.pipe(res);
-    }else if(req.url == '/mobile'){
-        const stream = createReadStream("./data/products.json",{encoding:"utf-8"});
-        res.writeHead(200,{"content-type":"text/json"});
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const streamFile = (res, relativePath, contentType) => {
+    const stream = createReadStream(path.join(__dirname, relativePath), { encoding: "utf-8" });
+    stream.on("open", () => {
+        res.writeHead(200, { "content-type": contentType });
         stream.pipe(res);
-    }
-    else if (req.url === '/manual'){
+    });
+    stream.on("error", (error) => {
+        if (res.headersSent) {
+            res.destroy(error);
+            return;
+        }
+        res.writeHead(error.code === "ENOENT" ? 404 : 500, { "content-type": "text/plain" });
+        res.end(error.code === "ENOENT" ? "File not found" : "Internal server error");
+    });
+};
 
-        const stream = createReadStream('./data/chatgpt.txt',{encoding:"utf-8"});
-        res.writeHead(200,{"content-type":"text/plain"});
-        stream.pipe(res);
-
-    }else{
-        res.statusCode = 404;
+const server = http.createServer((req, res) => {
+    if (req.url === "/") {
+        streamFile(res, "pages/airtag.html", "text/html; charset=utf-8");
+    } else if (req.url === "/mobile") {
+        streamFile(res, "data/products.json", "application/json; charset=utf-8");
+    } else if (req.url === "/manual") {
+        streamFile(res, "data/chatgpt.txt", "text/plain; charset=utf-8");
+    } else {
+        res.writeHead(404, { "content-type": "text/plain" });
         res.end("Not Found");
     }
 });
 
-server.listen(3000,()=>console.log("prg9 is running at 3000...."));
+const PORT = Number(process.env.PORT) || 3000;
+server.listen(PORT, () => console.log(`prg9 is running at ${PORT}....`));
