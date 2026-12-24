@@ -9,8 +9,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FILE = path.join(__dirname, "product.json");
 
 const getCart = async () => {
-  const data = await readFile(FILE, "utf-8");
-  return JSON.parse(data);
+  try {
+    const data = await readFile(FILE, "utf-8");
+    return JSON.parse(data);
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
 };
 
 const saveCart = async (cart) => {
@@ -18,12 +23,24 @@ const saveCart = async (cart) => {
 };
 
 const addToCart = async (product) => {
-  const cart = await getCart();
+  if (
+    !Number.isFinite(product.id) ||
+    !product.name ||
+    !Number.isFinite(product.price) ||
+    product.price < 0 ||
+    !Number.isFinite(product.qty) ||
+    product.qty <= 0
+  ) {
+    console.log("Invalid product details. Provide id,name,price(>=0),qty(>0).");
+    return;
+  }
 
+  const cart = await getCart();
   const isFoundInCart = cart.find((item) => item.id === product.id);
 
   if (isFoundInCart) {
-    isFoundInCart.qty += 1;
+    isFoundInCart.qty += product.qty;
+    console.log(`${isFoundInCart.name} quantity increased by ${product.qty}`);
   } else {
     cart.push(product);
     console.log(`${product.name} added to cart`);
@@ -71,13 +88,15 @@ const updateQuantity = async (pid, option = "-") => {
   if (isFoundInCart) {
     if (option === "+") {
       isFoundInCart.qty += 1;
-    } else {
-      if (isFoundInCart.qty === 1) {
+    } else if (option === "-") {
+      if (isFoundInCart.qty <= 1) {
         await removeProduct(pid);
         return;
-      } else {
-        isFoundInCart.qty -= 1;
       }
+      isFoundInCart.qty -= 1;
+    } else {
+      console.log("Invalid option. Use '+' or '-'.");
+      return;
     }
     await saveCart(cart);
     console.log(`${isFoundInCart.name} quantity updated 🛒`);
